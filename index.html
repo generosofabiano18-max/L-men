@@ -34,3 +34,21 @@ input, button { font-size: 18px; padding: 12px; border-radius: 10px; border: non
 button { background: #6366f1; color: white; }
 #dica { font-size: 20px; color: #facc15; }
 </style>
+<h2>Tire sua dúvida</h2>
+<div id="chat"></div>
+<input id="duvida" placeholder="Escreva sua dúvida">
+<button onclick="enviar()">Enviar</button>
+<script>
+function balao(texto) {
+  const p = document.createElement("p");
+  p.textContent = texto;
+  document.getElementById("chat").appendChild(p);
+}
+function enviar() {
+  const campo = document.getElementById("duvida");
+  if (!campo.value.trim()) return;
+  balao("Você: " + campo.value);
+  balao("Lúmen: minha IA ainda não foi ligada.");
+  campo.value = "";
+}
+  </script>
