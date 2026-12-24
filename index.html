@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width">
+<h1>Lúmen</h1>
+<p id="pergunta"></p>
+<input id="resposta">
+<button onclick="conferir()">Responder</button>
+<p id="dica"></p>
+<script>
+const exercicios = [
+  {p: "Quanto é a derivada de x²?", r: "2x", d: ["Use a regra da potência.", "O expoente desce multiplicando.", "Depois, tire 1 do expoente."]},
+  {p: "Resolva: x + 5 = 12", r: "7", d: ["Deixe o x sozinho.", "Tire 5 dos dois lados.", "Calcule 12 menos 5."]}
+];
+let i = 0, n = 0;
+const el = id => document.getElementById(id);
+function mostrar() { el("pergunta").textContent = exercicios[i].p; }
+function conferir() {
+  const e = exercicios[i];
+  if (el("resposta").value.replaceAll(" ", "").toLowerCase() === e.r) {
+    i = (i + 1) % exercicios.length;
+    n = 0;
+    el("dica").textContent = "Acertou!";
+    el("resposta").value = "";
+    mostrar();
+  } else {
+    el("dica").textContent = e.d[Math.min(n++, 2)];
+  }
+}
+mostrar();
+</script>
