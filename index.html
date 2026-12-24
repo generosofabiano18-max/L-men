@@ -1,54 +1,38 @@
-<!DOCTYPE html>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width">
-<h1>Lúmen</h1>
-<p id="pergunta"></p>
-<input id="resposta">
-<button onclick="conferir()">Responder</button>
-<p id="dica"></p>
-<script>
-const exercicios = [
-  {p: "Quanto é a derivada de x²?", r: "2x", d: ["Use a regra da potência.", "O expoente desce multiplicando.", "Depois, tire 1 do expoente."]},
-  {p: "Resolva: x + 5 = 12", r: "7", d: ["Deixe o x sozinho.", "Tire 5 dos dois lados.", "Calcule 12 menos 5."]}
-];
-let i = 0, n = 0;
-const el = id => document.getElementById(id);
-function mostrar() { el("pergunta").textContent = exercicios[i].p; }
-function conferir() {
-  const e = exercicios[i];
-  if (el("resposta").value.replaceAll(" ", "").toLowerCase() === e.r) {
-    i = (i + 1) % exercicios.length;
-    n = 0;
-    el("dica").textContent = "Acertou!";
-    el("resposta").value = "";
-    mostrar();
-  } else {
-    el("dica").textContent = e.d[Math.min(n++, 2)];
+// Coloque este arquivo em api/chat.js
+export default async function handler(req, res) {
+  if (req.method !== "POST") return res.status(405).end();
+  const { historico = [], pergunta = "", imagem, lingua } = req.body || {};
+
+  const instrucao = `Você é o Lúmen, um professor gentil de todas as matérias para alunos de escola e faculdade.
+Nunca entregue a resposta final do exercício: dê um passo ou uma dica por vez e faça uma pergunta ao aluno.
+Respostas curtas, em texto simples, sem markdown. Responda em ${lingua === "en" ? "inglês" : "português do Brasil"}.`;
+
+  const contents = historico.slice(-10).map(m => ({
+    role: m.role === "model" ? "model" : "user",
+    parts: [{ text: String(m.text).slice(0, 2000) }]
+  }));
+  const parts = [{ text: String(pergunta).slice(0, 2000) }];
+  if (imagem) parts.push({ inline_data: { mime_type: "image/jpeg", data: imagem } });
+  contents.push({ role: "user", parts });
+
+  try {
+    const r = await fetch(
+      "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent",
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-goog-api-key": process.env.GEMINI_API_KEY },
+        body: JSON.stringify({ system_instruction: { parts: [{ text: instrucao }] }, contents })
+      }
+    );
+    const dados = await r.json();
+    const resposta = dados.candidates?.[0]?.content?.parts?.filter(p => !p.thought).map(p => p.text || "").join("");
+    if (!resposta) {
+      console.error(r.status, JSON.stringify(dados));
+      return res.status(502).json({ erro: "sem resposta" });
+    }
+    res.status(200).json({ resposta });
+  } catch (e) {
+    console.error(e);
+    res.status(500).json({ erro: "falha" });
   }
 }
-mostrar();
-</script>
-<style>
-body { background: #0f172a; color: white; font-family: sans-serif; text-align: center; padding: 20px; }
-input, button { font-size: 18px; padding: 12px; border-radius: 10px; border: none; margin: 4px; }
-button { background: #6366f1; color: white; }
-#dica { font-size: 20px; color: #facc15; }
-</style>
-<h2>Tire sua dúvida</h2>
-<div id="chat"></div>
-<input id="duvida" placeholder="Escreva sua dúvida">
-<button onclick="enviar()">Enviar</button>
-<script>
-function balao(texto) {
-  const p = document.createElement("p");
-  p.textContent = texto;
-  document.getElementById("chat").appendChild(p);
-}
-function enviar() {
-  const campo = document.getElementById("duvida");
-  if (!campo.value.trim()) return;
-  balao("Você: " + campo.value);
-  balao("Lúmen: minha IA ainda não foi ligada.");
-  campo.value = "";
-}
-  </script>
