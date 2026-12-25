@@ -157,3 +157,20 @@ traduzir();
 </script>
 </body>
 </html>
+<script>
+const sobre = document.createElement("div");
+sobre.style.cssText = "background:#fffdf5;color:#152528;" +
+  "border-radius:14px;padding:14px;margin-top:16px";
+document.querySelector("header").after(sobre);
+
+function atualizar() {
+  const en = lingua === "en";
+  $("idioma").textContent = "🌐";
+  $("idioma").title = en ? "Português" : "English";
+  sobre.textContent = en
+    ? "What is Lúmen? An AI tutor for school and college students. Ask questions and practice with exercises. It helps you reach the answer."
+    : "O que é o Lúmen? Um professor com IA para estudantes de escola e faculdade. Tire dúvidas e pratique com exercícios. Ele ajuda você a chegar na resposta.";
+}
+$("idioma").addEventListener("click", atualizar);
+atualizar();
+</script>
