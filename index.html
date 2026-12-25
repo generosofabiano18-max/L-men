@@ -1,77 +1,3 @@
-<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lúmen</title>
-<style>
-@import url("https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap");
-*{box-sizing:border-box}
-[hidden]{display:none!important}
-body{margin:0;min-height:100vh;color:#fff;
- font:16px/1.5 Poppins,system-ui,sans-serif;
- background:linear-gradient(160deg,#1b1f4b,#3b2a78 55%,#12343b) fixed}
-main{max-width:600px;margin:auto;padding:20px 18px 40px}
-header{display:flex;align-items:center;gap:10px}
-h1{margin:0;flex:1;color:#ffc947;font-size:34px}
-h2{font-size:20px;margin:24px 0 10px}
-button{font:600 16px Poppins,system-ui,sans-serif;width:100%;
- padding:14px;border:0;border-radius:16px;color:#152528;
- background:linear-gradient(90deg,#ffd45c,#ffad33);
- box-shadow:0 6px 16px #0004}
-button:disabled{opacity:.5}
-#idioma{width:48px;height:48px;padding:0;border-radius:50%;
- font-size:22px}
-input,select{width:100%;padding:15px;margin:8px 0;border:0;
- border-radius:16px;font:16px Poppins,system-ui,sans-serif;
- background:#fff;color:#152528}
-.sobre{margin-top:16px;padding:14px 16px;border-radius:20px;
- background:#ffffff1a;border:1px solid #ffffff33;font-size:15px}
-nav{display:flex;gap:8px;margin-top:16px}
-nav button.apagado{background:#ffffff1a;color:#fff}
-.caixa{display:flex;flex-direction:column;gap:8px;margin:10px 0}
-.msg{padding:11px 15px;border-radius:18px;max-width:90%;
- white-space:pre-wrap;overflow-wrap:anywhere;color:#152528}
-.eu{align-self:flex-end;background:#ffc947}
-.lumen{align-self:flex-start;background:#fffdf5}
-</style>
-</head>
-<body>
-<main>
-<header>
-<svg width="56" height="56" viewBox="0 0 64 64" aria-hidden="true">
-<circle cx="32" cy="32" r="32" fill="#ffc947"/>
-<path d="M12 22q10-5 20 3q10-8 20-3v24q-10-5-20 3q-10-8-20-3z" fill="#1b1f4b"/>
-<path d="M32 25v24" stroke="#ffc947" stroke-width="2"/>
-</svg>
-<h1>Lúmen</h1>
-<button id="idioma" aria-label="Idioma / Language">🌐</button>
-</header>
-<div class="sobre" id="sobre"></div>
-<nav>
-<button id="aba1"></button>
-<button id="aba2"></button>
-</nav>
-
-<section id="pag1">
-<h2 id="t1"></h2>
-<select id="materia"></select>
-<button id="novo"></button>
-<div id="ex" class="caixa"></div>
-<input id="resposta">
-<button id="corrigir"></button>
-</section>
-
-<section id="pag2">
-<h2 id="t2"></h2>
-<div id="chat" class="caixa"></div>
-<input id="duvida">
-<button id="enviar"></button>
-</section>
-
-<p><small id="aviso"></small></p>
-</main>
-<script>
 const URL_IA = "https://lumen.generosofabiano18.workers.dev";
 const $ = id => document.getElementById(id);
 let lingua = "pt", exercicio = "";
@@ -150,4 +76,32 @@ $("novo").onclick = async () => {
   exercicio = await ia("Crie um exercício curto de " + $("materia").value +
     ", sem a resposta e sem Markdown. Não repita: " +
     feitos.slice(-5).join(" | "), "ex");
-  if (exercicio) feitos.push(e
+  if (exercicio) feitos.push(exercicio.slice(0, 150));
+};
+$("corrigir").onclick = async () => {
+  const r = $("resposta").value.trim();
+  if (!r || !exercicio) return;
+  $("resposta").value = "";
+  balao("ex", r, "eu");
+  await ia("Exercício: " + exercicio.slice(0, 1200) +
+    "\nResposta do aluno: " + r.slice(0, 500) +
+    "\nDiga se acertou. Se errou, dê uma dica sem entregar a resposta. Sem Markdown.", "ex");
+};
+$("enviar").onclick = async () => {
+  const q = $("duvida").value.trim();
+  if (!q) return;
+  $("duvida").value = "";
+  balao("chat", q, "eu");
+  historico.push("Aluno: " + q.slice(0, 500));
+  const r = await ia(historico.join("\n").slice(-1800), "chat");
+  if (r) historico.push("Lúmen: " + r);
+};
+$("materia").onchange = limpar;
+$("aba1").onclick = () => abrir(1);
+$("aba2").onclick = () => abrir(2);
+$("idioma").onclick = () => {
+  lingua = lingua === "pt" ? "en" : "pt";
+  traduzir();
+};
+traduzir();
+abrir(1);
