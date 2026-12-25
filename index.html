@@ -1,20 +1,27 @@
+
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport"
+ content="width=device-width, initial-scale=1">
 <title>Lúmen</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#12343b;color:#fffdf5;font:17px/1.5 system-ui,sans-serif}
+body{margin:0;background:#12343b;color:#fffdf5;
+ font:17px/1.5 system-ui,sans-serif}
 main{max-width:600px;margin:auto;padding:16px}
 header{display:flex;align-items:center;gap:12px}
-header img{width:84px;height:84px;border-radius:50%;object-fit:cover;border:3px solid #ffc947}
-h1{margin:0;flex:1;font:700 38px Georgia,serif;color:#ffc947}
-button{background:#ffc947;color:#152528;border:0;border-radius:10px;padding:11px 16px;font:600 16px system-ui}
-input{width:100%;padding:12px;border-radius:10px;border:0;font-size:16px;margin:8px 0;background:#fffdf5;color:#152528}
+header img{width:84px;height:84px;border-radius:50%}
+h1{margin:0;flex:1;color:#ffc947;
+ font:700 38px Georgia,serif}
+button{background:#ffc947;color:#152528;border:0;
+ border-radius:10px;padding:11px 16px;font-size:16px}
+input{width:100%;padding:12px;border-radius:10px;
+ border:0;font-size:16px;margin:8px 0}
 #chat{display:flex;flex-direction:column;gap:8px}
-.msg{padding:10px 14px;border-radius:14px;max-width:88%;white-space:pre-wrap;overflow-wrap:anywhere;color:#152528}
+.msg{padding:10px 14px;border-radius:14px;
+ max-width:88%;white-space:pre-wrap;color:#152528}
 .eu{align-self:flex-end;background:#ffc947}
 .lumen{align-self:flex-start;background:#fffdf5}
 </style>
@@ -22,17 +29,77 @@ input{width:100%;padding:12px;border-radius:10px;border:0;font-size:16px;margin:
 <body>
 <main>
 <header>
-  <img src="mascote.png" alt="Lúmen" onerror="this.hidden=true">
-  <h1>Lúmen</h1>
-  <button id="idioma"></button>
+<img src="mascote.png" alt=""
+ onerror="this.hidden=true">
+<h1>Lúmen</h1>
+<button id="idioma">English</button>
 </header>
-<p id="slogan"></p>
+<p id="slogan">Seu professor de todas as matérias.</p>
 <div id="chat"></div>
-<input type="text" id="duvida">
-<button id="enviar"></button>
-<p><small id="aviso"></small></p>
+<input type="text" id="duvida"
+ placeholder="Escreva sua dúvida">
+<button id="enviar">Enviar</button>
+<p><small>A IA pode errar.</small></p>
 </main>
-
 <script>
-const textos = {
-  pt:{slogan:"Seu professor de todas as matérias. Pergunte, e depois pratique com um exercício.",pergunte:"Escreva sua dúvida",enviar:"Enviar",aviso:"A IA pode errar. Conf
+const URL_IA =
+ "https://lumen.generosofabiano18.workers.dev";
+const $ = id => document.getElementById(id);
+let lingua = "pt";
+let historico = [];
+
+function balao(texto, classe) {
+  const p = document.createElement("div");
+  p.className = "msg " + classe;
+  p.textContent = texto;
+  $("chat").appendChild(p);
+  p.scrollIntoView({block: "nearest"});
+  return p;
+}
+
+$("idioma").onclick = () => {
+  lingua = lingua === "pt" ? "en" : "pt";
+  const en = lingua === "en";
+  $("idioma").textContent = en ? "Português" : "English";
+  $("slogan").textContent = en
+    ? "Your tutor for every subject."
+    : "Seu professor de todas as matérias.";
+  $("duvida").placeholder = en
+    ? "Type your question"
+    : "Escreva sua dúvida";
+  $("enviar").textContent = en ? "Send" : "Enviar";
+};
+
+$("enviar").onclick = async () => {
+  const texto = $("duvida").value.trim();
+  if (!texto) return;
+  balao(texto, "eu");
+  $("duvida").value = "";
+  $("enviar").disabled = true;
+  const espera = balao("...", "lumen");
+  const regra = "Ajude sem dar a resposta pronta. " +
+    "Depois proponha um exercício curto do assunto. " +
+    "Se o aluno responder, corrija. Sem Markdown.";
+  historico.push("Aluno: " + texto.slice(0, 500));
+  const conversa = historico.join("\n").slice(-1500);
+  try {
+    const res = await fetch(URL_IA, {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({
+        pergunta: regra + "\n" + conversa,
+        lingua: lingua
+      })
+    });
+    const dados = await res.json();
+    if (!res.ok || !dados.resposta) throw new Error();
+    espera.textContent = dados.resposta;
+    historico.push("Lúmen: " + dados.resposta);
+  } catch (e) {
+    espera.textContent = "Não consegui responder.";
+  }
+  $("enviar").disabled = false;
+};
+</script>
+</body>
+</html>
