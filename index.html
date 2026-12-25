@@ -5,146 +5,34 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lúmen</title>
 <style>
-:root{--fundo:#12343b;--papel:#fffdf5;--tinta:#152528;--luz:#ffc947}
 *{box-sizing:border-box}
-body{margin:0;background:var(--fundo);color:var(--papel);font:17px/1.5 system-ui,sans-serif}
+body{margin:0;background:#12343b;color:#fffdf5;font:17px/1.5 system-ui,sans-serif}
 main{max-width:600px;margin:auto;padding:16px}
 header{display:flex;align-items:center;gap:12px}
-header img{width:84px;height:84px;border-radius:50%;object-fit:cover;border:3px solid var(--luz)}
-h1{margin:0;flex:1;font:700 38px Georgia,serif;color:var(--luz)}
-h2{font:700 22px Georgia,serif;margin:28px 0 8px}
-button,.botao{background:var(--luz);color:var(--tinta);border:0;border-radius:10px;padding:11px 16px;font:600 16px system-ui;cursor:pointer}
-input[type=text],select{width:100%;padding:12px;border-radius:10px;border:0;font-size:16px;margin:6px 0;background:var(--papel);color:var(--tinta)}
-.cartao{background:var(--papel);color:var(--tinta);border-radius:14px;padding:14px}
-.cartao input[type=text]{border:2px solid #cbd5d0}
+header img{width:84px;height:84px;border-radius:50%;object-fit:cover;border:3px solid #ffc947}
+h1{margin:0;flex:1;font:700 38px Georgia,serif;color:#ffc947}
+button{background:#ffc947;color:#152528;border:0;border-radius:10px;padding:11px 16px;font:600 16px system-ui}
+input{width:100%;padding:12px;border-radius:10px;border:0;font-size:16px;margin:8px 0;background:#fffdf5;color:#152528}
 #chat{display:flex;flex-direction:column;gap:8px}
-.msg{padding:10px 14px;border-radius:14px;max-width:88%;white-space:pre-wrap;overflow-wrap:anywhere}
-.eu{align-self:flex-end;background:var(--luz);color:var(--tinta)}
-.lumen{align-self:flex-start;background:var(--papel);color:var(--tinta)}
-.linha{display:flex;gap:8px;align-items:center}
-small{opacity:.8}
+.msg{padding:10px 14px;border-radius:14px;max-width:88%;white-space:pre-wrap;overflow-wrap:anywhere;color:#152528}
+.eu{align-self:flex-end;background:#ffc947}
+.lumen{align-self:flex-start;background:#fffdf5}
 </style>
 </head>
 <body>
 <main>
 <header>
-  <img id="mascote" src="mascote.png" alt="Lúmen" onerror="this.hidden=true">
+  <img src="mascote.png" alt="Lúmen" onerror="this.hidden=true">
   <h1>Lúmen</h1>
-  <button id="idioma">English</button>
+  <button id="idioma"></button>
 </header>
-<p data-t="slogan"></p>
-
-<h2 data-t="exTitulo"></h2>
-<select id="materia"></select>
-<div class="cartao">
-  <p id="pergunta"></p>
-  <input type="text" id="resposta">
-  <button id="responder" data-t="responder"></button>
-  <p id="dica"></p>
-</div>
-
-<h2 data-t="chatTitulo"></h2>
+<p id="slogan"></p>
 <div id="chat"></div>
 <input type="text" id="duvida">
-<div class="linha">
-  <label class="botao">📷 <span data-t="foto"></span><input type="file" id="foto" accept="image/*" hidden></label>
-  <button id="enviar" data-t="enviar"></button>
-</div>
-<p><small id="nomeFoto"></small></p>
-<p><small data-t="aviso"></small></p>
+<button id="enviar"></button>
+<p><small id="aviso"></small></p>
 </main>
 
 <script>
 const textos = {
-  pt:{slogan:"Seu professor de todas as matérias. Ele ajuda você a chegar na resposta.",exTitulo:"Exercícios",responder:"Responder",chatTitulo:"Tire sua dúvida",foto:"Foto",enviar:"Enviar",aviso:"A IA pode errar. Confira as respostas importantes.",campo:"Sua resposta",pergunte:"Escreva sua dúvida",certo:"Acertou! Próxima pergunta.",pensando:"Pensando...",erro:"Não consegui responder agora. Tente de novo.",pronta:"Foto pronta para enviar",outro:"English"},
-  en:{slogan:"Your tutor for every subject. It helps you reach the answer.",exTitulo:"Exercises",responder:"Answer",chatTitulo:"Ask a question",foto:"Photo",enviar:"Send",aviso:"AI can make mistakes. Check important answers.",campo:"Your answer",pergunte:"Type your question",certo:"Correct! Next question.",pensando:"Thinking...",erro:"I couldn't answer now. Try again.",pronta:"Photo ready to send",outro:"Português"}
-};
-// p = pergunta, r = respostas aceitas, d = dicas
-const exercicios = [
- {m:["Matemática","Math"],p:["Resolva: x + 5 = 12","Solve: x + 5 = 12"],r:["7"],d:[["Deixe o x sozinho.","Get x alone."],["Tire 5 dos dois lados.","Subtract 5 from both sides."]]},
- {m:["Português","Portuguese"],p:["Qual é o plural de \"pão\"?","What is the plural of \"pão\"?"],r:["pães","paes"],d:[["Não é \"pãos\".","It is not \"pãos\"."],["Termina em -ães.","It ends in -ães."]]},
- {m:["Ciências","Science"],p:["Qual gás as plantas absorvem na fotossíntese?","Which gas do plants absorb in photosynthesis?"],r:["gás carbônico","dióxido de carbono","co2","carbon dioxide"],d:[["Nós soltamos esse gás ao respirar.","We breathe this gas out."],["Tem carbono e oxigênio.","It has carbon and oxygen."]]},
- {m:["História","History"],p:["Em que ano o Brasil declarou independência?","In what year did Brazil declare independence?"],r:["1822"],d:[["Foi no século 19.","It was in the 19th century."],["Foi na década de 1820.","It was in the 1820s."]]}
-];
-const $ = id => document.getElementById(id);
-let lingua = "pt", atual = 0, erros = 0, imagem = null, historico = [];
-const n = () => lingua === "pt" ? 0 : 1;
-
-function mostrar(){
-  $("pergunta").textContent = exercicios[atual].p[n()];
-  $("materia").value = atual;
-  $("dica").textContent = "";
-  $("resposta").value = "";
-  erros = 0;
-}
-function traduzir(){
-  const t = textos[lingua];
-  document.querySelectorAll("[data-t]").forEach(e => e.textContent = t[e.dataset.t]);
-  $("resposta").placeholder = t.campo;
-  $("duvida").placeholder = t.pergunte;
-  $("idioma").textContent = t.outro;
-  $("materia").innerHTML = exercicios.map((e,i) => `<option value="${i}">${e.m[n()]}</option>`).join("");
-  mostrar();
-}
-function balao(texto, classe){
-  const p = document.createElement("div");
-  p.className = "msg " + classe;
-  p.textContent = texto;
-  $("chat").appendChild(p);
-  p.scrollIntoView({block:"nearest"});
-  return p;
-}
-$("idioma").onclick = () => { lingua = lingua === "pt" ? "en" : "pt"; traduzir(); };
-$("materia").onchange = e => { atual = Number(e.target.value); mostrar(); };
-$("responder").onclick = () => {
-  const ex = exercicios[atual];
-  if (ex.r.includes($("resposta").value.trim().toLowerCase())) {
-    atual = (atual + 1) % exercicios.length;
-    mostrar();
-    $("dica").textContent = textos[lingua].certo;
-  } else {
-    $("dica").textContent = ex.d[Math.min(erros++, ex.d.length - 1)][n()];
-  }
-};
-// diminui a foto antes de enviar
-$("foto").onchange = e => {
-  const arquivo = e.target.files[0];
-  if (!arquivo) return;
-  const img = new Image();
-  img.onload = () => {
-    const escala = Math.min(1, 1024 / Math.max(img.width, img.height));
-    const c = document.createElement("canvas");
-    c.width = img.width * escala;
-    c.height = img.height * escala;
-    c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
-    imagem = c.toDataURL("image/jpeg", 0.8).split(",")[1];
-    $("nomeFoto").textContent = textos[lingua].pronta;
-  };
-  img.src = URL.createObjectURL(arquivo);
-};
-$("enviar").onclick = async () => {
-  const texto = $("duvida").value.trim();
-  if (!texto && !imagem) return;
-  const t = textos[lingua];
-  const pergunta = texto || "📷";
-  const foto = imagem;
-  balao(pergunta, "eu");
-  $("duvida").value = ""; $("nomeFoto").textContent = ""; $("foto").value = ""; imagem = null;
-  $("enviar").disabled = true;
-  const espera = balao(t.pensando, "lumen");
-  try {
-    const res = await fetch("https://lumen.generosofabiano18.workers.dev", {method:"POST", headers:{"Content-Type":"application/json"},
-      body: JSON.stringify({historico: historico.slice(-10), pergunta, imagem: foto, lingua})});
-    const dados = await res.json();
-    if (!res.ok || !dados.resposta) throw new Error();
-    espera.textContent = dados.resposta;
-    historico.push({role:"user", text:pergunta}, {role:"model", text:dados.resposta});
-  } catch {
-    espera.textContent = t.erro;
-  }
-  $("enviar").disabled = false;
-};
-traduzir();
-</script>
-</body>
-</html>
+  pt:{slogan:"Seu professor de todas as matérias. Pergunte, e depois pratique com um exercício.",pergunte:"Escreva sua dúvida",enviar:"Enviar",aviso:"A IA pode errar. Conf
