@@ -133,7 +133,7 @@ $("enviar").onclick = async () => {
   $("enviar").disabled = true;
   const espera = balao(t.pensando, "lumen");
   try {
-    const res = await fetch("/api/chat", {method:"POST", headers:{"Content-Type":"application/json"},
+    const res = await fetch("https://lumen.generosofabiano18.workers.dev" {method:"POST", headers:{"Content-Type":"application/json"},
       body: JSON.stringify({historico: historico.slice(-10), pergunta, imagem: foto, lingua})});
     const dados = await res.json();
     if (!res.ok || !dados.resposta) throw new Error();
